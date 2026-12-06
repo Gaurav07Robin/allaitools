@@ -204,6 +204,7 @@ def render_alt_page(tool, alternatives):
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, follow" />
   <title>Top Best {html.escape(name)} Alternatives &amp; Competitors (2026) — Free &amp; Paid | All AI Tools</title>
   <meta name="description" content="Discover verified {html.escape(name)} alternatives and competitors in 2026. Compare {len(alternatives)}+ top software options with free trials, feature comparisons, and user ratings." />
   <meta name="keywords" content="{html.escape(name)} alternatives, {html.escape(name)} competitors, {html.escape(name)} free alternative, best alternative to {html.escape(name)}, {html.escape(pill)} tools, all ai tools" />
@@ -517,27 +518,38 @@ sitemap_urls = [
   </url>"""
 ]
 
-# Add all tool pages
-all_tool_slugs = [t.get('slug') for t in tools]
-if 'xeveai-live-ai-girlfriend-video-chat-in-your-browser' not in all_tool_slugs:
-    all_tool_slugs.append('xeveai-live-ai-girlfriend-video-chat-in-your-browser')
+# Quality-over-Quantity Sitemap: Only include flagship, high-value, and GSC-active URLs
+# Thin programmatic /alternatives/ pages are excluded from sitemap.xml and marked noindex, follow.
+CURATED_TOOL_SLUGS = [
+    # Flagship & Upgraded Deep-Dive Pages
+    "chatgpt", "claude", "google-gemini", "airbrush-image-enhancer", "freemaker-ai", "a2e-ai-videos",
+    # Top Chat & Reasoning
+    "deepseek", "grok", "mistral-le-chat", "qwen-chat", "meta-ai-llama", "notion-ai", "characterai", "poe-by-quora",
+    # Top Coding & Dev
+    "cursor-ai-editor", "windsurf", "v0-by-vercel", "boltnew", "lovable", "devin-ai", "github-copilot", "replit-agent", "claude-code", "ollama",
+    # Top Image & Art
+    "midjourney", "leonardo-ai", "canva-magic-media", "adobe-firefly", "ideogram", "flux1-by-black-forest-labs", "playground-ai",
+    # Top Video & 3D
+    "sora", "runway-gen-3-alpha", "kling-ai", "heygen", "synthesia", "luma-dream-machine", "pika-20", "colossyan",
+    # Top Voice & Audio
+    "elevenlabs", "suno-ai", "udio", "descript", "murf-ai", "finevoice",
+    # Top AI Search
+    "perplexity-ai", "youcom", "phind",
+    # Active GSC Indexed / Impression Pages
+    "kimi", "cracked", "google-flow", "magai", "magic-hour", "anara", "buzz", "circle",
+    "xeveai-xeve-ai", "xeveai-live-ai-girlfriend-video-chat-in-your-browser"
+]
 
-for s in all_tool_slugs:
-    sitemap_urls.append(f"""  <url>
+seen_sm = set()
+for s in CURATED_TOOL_SLUGS:
+    if s not in seen_sm and os.path.exists(f"public/{s}/index.html"):
+        seen_sm.add(s)
+        priority = "0.9" if s in ("chatgpt", "claude", "google-gemini", "airbrush-image-enhancer", "freemaker-ai", "a2e-ai-videos") else "0.8"
+        sitemap_urls.append(f"""  <url>
     <loc>{BASE_URL}/{s}/</loc>
     <lastmod>{TODAY}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>""")
-
-# Add all alternatives pages
-for t in target_tools:
-    s = t.get('slug')
-    sitemap_urls.append(f"""  <url>
-    <loc>{BASE_URL}/alternatives/{s}/</loc>
-    <lastmod>{TODAY}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>{priority}</priority>
   </url>""")
 
 sitemap_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
